@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>A Voice to Keep · Sunil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Karla:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --paper-deep: #efeae0;
+    --ink: #1c1a17;
+    --ink-soft: #5d574e;
+    --ink-faint: #b9b2a5;
+    --wave-played: #1c1a17;
+    --wave-rest: #cfc8ba;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    /* subtle paper grain */
+    background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,.5), transparent 45%),
+                      radial-gradient(circle at 85% 90%, rgba(0,0,0,.025), transparent 50%);
+  }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+  }
+
+  /* ── heading ───────────────────────────── */
+  .eyebrow {
+    font-size: .7rem;
+    letter-spacing: .32em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 1.1rem;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 7vw, 3.4rem);
+    line-height: 1.08;
+    letter-spacing: .01em;
+  }
+
+  .dates {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--ink-soft);
+    margin-top: .5rem;
+  }
+
+  .rule {
+    width: 56px;
+    height: 1px;
+    background: var(--ink-faint);
+    margin: 1.8rem auto;
+  }
+
+  .quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.15rem, 3.4vw, 1.4rem);
+    color: var(--ink-soft);
+    line-height: 1.5;
+    max-width: 26ch;
+    margin: 0 auto;
+  }
+
+  /* ── player ────────────────────────────── */
+  .player {
+    margin-top: 2.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.6rem;
+  }
+
+  .play-btn {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background .25s ease, color .25s ease, transform .15s ease;
+  }
+  .play-btn:hover { background: var(--ink); color: var(--paper); }
+  .play-btn:active { transform: scale(.96); }
+  .play-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  .play-btn svg { width: 26px; height: 26px; display: block; }
+  .play-btn .icon-pause { display: none; }
+  .play-btn.playing .icon-play { display: none; }
+  .play-btn.playing .icon-pause { display: block; }
+
+  .wave-wrap {
+    width: 100%;
+    position: relative;
+  }
+  canvas#wave {
+    width: 100%;
+    height: 96px;
+    display: block;
+    cursor: pointer;
+  }
+
+  .time {
+    font-size: .75rem;
+    letter-spacing: .14em;
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: -.7rem;
+  }
+
+  .status {
+    font-size: .75rem;
+    letter-spacing: .12em;
+    color: var(--ink-faint);
+    min-height: 1em;
+  }
+
+  /* ── download ──────────────────────────── */
+  .download {
+    margin-top: 2.4rem;
+    display: inline-block;
+    font-size: .72rem;
+    letter-spacing: .28em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px solid var(--ink-faint);
+    padding-bottom: .35rem;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .download:hover { color: var(--ink); border-color: var(--ink); }
+  .download:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  .keep-note {
+    margin-top: .9rem;
+    font-size: .8rem;
+    color: var(--ink-faint);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <h1>A voice to keep</h1>
+  <p class="dates">Sunil — the legend that was, is and always will be</p>
+  <div class="rule"></div>
+
+  <div class="player">
+    <button class="play-btn" id="playBtn" aria-label="Play recording">
+      <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5.5v13l11-6.5z"/>
+      </svg>
+      <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/>
+      </svg>
+    </button>
+
+    <div class="wave-wrap">
+      <canvas id="wave" aria-hidden="true"></canvas>
+    </div>
+    <div class="time">
+      <span id="tCur">0:00</span>
+      <span id="tDur">–:––</span>
+    </div>
+    <p class="status" id="status"></p>
+  </div>
+
+  <!-- ✏️ Point both the audio src and the download href at your mp3 filename -->
+  <audio id="audio" src="voice.mp3" preload="auto"></audio>
+  <a class="download" href="voice.mp3" download>Save this recording</a>
+</main>
+
+<script>
+(function () {
+  const AUDIO_SRC = 'voice.mp3'; // ✏️ same filename as above
+
+  const audio   = document.getElementById('audio');
+  const playBtn = document.getElementById('playBtn');
+  const canvas  = document.getElementById('wave');
+  const ctx     = canvas.getContext('2d');
+  const tCur    = document.getElementById('tCur');
+  const tDur    = document.getElementById('tDur');
+  const statusEl= document.getElementById('status');
+
+  let peaks = null;          // real waveform peaks once decoded
+  const BAR_COUNT = 110;
+
+  // placeholder peaks (gentle, symmetric) until the real ones load
+  const placeholder = Array.from({length: BAR_COUNT}, (_, i) => {
+    const t = i / BAR_COUNT;
+    return 0.18 + 0.5 * Math.abs(Math.sin(t * 9)) * Math.exp(-Math.pow((t - .5) * 2.6, 2));
+  });
+
+  function fmt(s) {
+    if (!isFinite(s)) return '–:––';
+    const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+    return m + ':' + String(sec).padStart(2, '0');
+  }
+
+  function sizeCanvas() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width  = rect.width * dpr;
+    canvas.height = 96 * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function draw() {
+    const w = canvas.getBoundingClientRect().width;
+    const h = 96;
+    const mid = h / 2;
+    const data = peaks || placeholder;
+    const progress = (audio.duration > 0) ? audio.currentTime / audio.duration : 0;
+    const css = getComputedStyle(document.documentElement);
+    const cPlayed = css.getPropertyValue('--wave-played').trim();
+    const cRest   = css.getPropertyValue('--wave-rest').trim();
+
+    ctx.clearRect(0, 0, w, h);
+    const gap = w / BAR_COUNT;
+    const barW = Math.max(1.4, gap * 0.45);
+
+    for (let i = 0; i < BAR_COUNT; i++) {
+      const x = i * gap + gap / 2;
+      const amp = Math.max(0.04, data[i]) * (h * 0.46);
+      ctx.fillStyle = (i / BAR_COUNT) <= progress ? cPlayed : cRest;
+      ctx.fillRect(x - barW / 2, mid - amp, barW, amp * 2);
+    }
+  }
+
+  // decode the real audio into peaks for the waveform
+  async function loadPeaks() {
+    try {
+      const res = await fetch(AUDIO_SRC);
+      if (!res.ok) throw new Error();
+      const buf = await res.arrayBuffer();
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await ac.decodeAudioData(buf);
+      const ch = decoded.getChannelData(0);
+      const block = Math.floor(ch.length / BAR_COUNT);
+      const raw = [];
+      let max = 0;
+      for (let i = 0; i < BAR_COUNT; i++) {
+        let peak = 0;
+        const start = i * block;
+        for (let j = 0; j < block; j += 16) {
+          const v = Math.abs(ch[start + j] || 0);
+          if (v > peak) peak = v;
+        }
+        raw.push(peak);
+        if (peak > max) max = peak;
+      }
+      peaks = raw.map(p => max > 0 ? p / max : 0);
+      ac.close();
+      draw();
+    } catch {
+      statusEl.textContent = 'recording not found — check the filename';
+    }
+  }
+
+  playBtn.addEventListener('click', () => {
+    if (audio.paused) { audio.play(); } else { audio.pause(); }
+  });
+
+  audio.addEventListener('play',  () => { playBtn.classList.add('playing');  playBtn.setAttribute('aria-label','Pause recording'); });
+  audio.addEventListener('pause', () => { playBtn.classList.remove('playing'); playBtn.setAttribute('aria-label','Play recording'); });
+  audio.addEventListener('loadedmetadata', () => { tDur.textContent = fmt(audio.duration); });
+  audio.addEventListener('ended', () => { audio.currentTime = 0; });
+
+  audio.addEventListener('timeupdate', () => {
+    tCur.textContent = fmt(audio.currentTime);
+  });
+
+  // smooth progress while playing
+  (function tick() {
+    draw();
+    requestAnimationFrame(tick);
+  })();
+
+  // click-to-seek on the waveform
+  canvas.addEventListener('click', (e) => {
+    if (!isFinite(audio.duration)) return;
+    const rect = canvas.getBoundingClientRect();
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
+    if (audio.paused) audio.play();
+  });
+
+  window.addEventListener('resize', sizeCanvas);
+  sizeCanvas();
+  loadPeaks();
+})();
+</script>
+
+</body>
+</html>
